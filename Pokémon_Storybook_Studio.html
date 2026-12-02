@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Pokémon Storybook Studio</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(160deg, #e0f2fe 0%, #fef9c3 48%, #dcfce7 100%);
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --amber: #f59e0b;
+      --amber-soft: #fef3c7;
+      --red: #ef4444;
+      --green: #16a34a;
+      --purple: #7c3aed;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --font-display: "Arial Rounded MT Bold", "Nunito", "Trebuchet MS", ui-rounded, system-ui, sans-serif;
+      --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-story: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+    }
+
+    body.bedtime {
+      --bg-grad: radial-gradient(circle at 20% 10%, #1e1b4b 0%, #0f172a 55%, #020617 100%);
+      --card-bg: rgba(30, 41, 59, 0.94);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --blue-soft: #1e3a8a;
+      --amber-soft: #451a03;
+      --shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      color: var(--text-main);
+      background: var(--bg-grad);
+      min-height: 100vh;
+      transition: background 0.4s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    body.bedtime::before {
+      content: "✦   ✧   ★   ✦   ✧   ★   ✦   ✧";
+      position: fixed;
+      top: 10px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 16px;
+      letter-spacing: 24px;
+      color: rgba(250, 204, 21, 0.25);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+      margin: 0;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      background: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 14px 190px 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    body.reading-view .app-wrap {
+      padding-bottom: 48px;
+    }
+
+    /* Tactile 3D Buttons */
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+    }
+    .btn-3d:hover:not(:disabled) {
+      filter: brightness(1.05);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+    }
+    .btn-3d:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Header */
+    .studio-header {
+      background: var(--card-bg);
+      border: 3px solid rgba(255, 255, 255, 0.8);
+      border-radius: var(--radius-xl);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    body.bedtime .studio-header {
+      border-color: #334155;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .brand h1 {
+      font-size: clamp(20px, 4.5vw, 28px);
+      line-height: 1.15;
+    }
+
+    .brand p {
+      margin: 2px 0 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 2px solid #cbd5e1;
+    }
+
+    body.bedtime .pill-btn {
+      background: #1e293b;
+      color: #f1f5f9;
+      border-color: #475569;
+    }
+
+    .pill-btn.bedtime-active {
+      background: #312e81;
+      color: #fde047;
+      border-color: #818cf8;
+    }
+
+    /* Filter & Search Bar */
+    .controls-card {
+      background: var(--card-bg);
+      border: 3px solid rgba(255, 255, 255, 0.8);
+      border-radius: var(--radius-xl);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    body.bedtime .controls-card {
+      border-color: #334155;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 190px;
+      padding: 11px 16px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    body.bedtime .search-input {
+      background: #0f172a;
+      color: #f8fafc;
+      border-color: #475569;
+    }
+
+    .search-input:focus {
+      border-color: var(--blue);
+    }
+
+    .action-btn {
+      padding: 10px 14px;
+      border-radius: 15px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-surprise { background: linear-gradient(180deg, #8b5cf6, #6d28d9); }
+    .btn-all { background: linear-gradient(180deg, #10b981, #059669); }
+    .btn-clear { background: linear-gradient(180deg, #64748b, #475569); }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .filter-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #f1f5f9;
+      color: #334155;
+      border: 2px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    body.bedtime .filter-pill {
+      background: #0f172a;
+      color: #cbd5e1;
+      border-color: #334155;
+    }
+
+    .filter-pill.active {
+      background: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3);
+    }
+
+    /* Pokémon Grid */
+    .poke-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      gap: 12px;
+    }
+
+    .poke-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 3px solid transparent;
+      border-radius: 22px;
+      padding: 12px 8px 10px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      user-select: none;
+    }
+
+    .poke-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .poke-card.selected {
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25), 0 8px 18px rgba(37, 99, 235, 0.2);
+      transform: translateY(-2px);
+    }
+
+    body.bedtime .poke-card.selected {
+      background: #1e3a8a;
+      border-color: #60a5fa;
+    }
+
+    .poke-card.mythical-card {
+      background: linear-gradient(160deg, #fffbeb 0%, #fef3c7 60%, #ffedd5 100%);
+      border-color: #f59e0b;
+    }
+
+    body.bedtime .poke-card.mythical-card {
+      background: linear-gradient(160deg, #451a03 0%, #78350f 100%);
+      border-color: #fbbf24;
+    }
+
+    .poke-card.mythical-card.selected {
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.45), 0 10px 22px rgba(245, 158, 11, 0.35);
+    }
+
+    .mythical-badge {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(239, 68, 68, 0.35);
+    }
+
+    .check-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .poke-card img {
+      width: 82px;
+      height: 82px;
+      object-fit: contain;
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.14));
+      transition: transform 0.2s ease;
+    }
+
+    .poke-card.selected img {
+      transform: scale(1.08);
+    }
+
+    .poke-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 15px;
+      margin-top: 2px;
+    }
+
+    .poke-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .poke-type-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+    }
+
+    /* Sticky Bottom Tray */
+    .bottom-tray {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: var(--card-bg);
+      border-top: 4px solid #facc15;
+      box-shadow: 0 -10px 28px rgba(15, 23, 42, 0.18);
+      padding: 10px 14px 12px;
+    }
+
+    .tray-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .tray-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .selected-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      max-width: 100%;
+      padding-bottom: 2px;
+    }
+
+    .mini-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      border: 2px solid #93c5fd;
+      object-fit: contain;
+      flex-shrink: 0;
+      padding: 2px;
+    }
+
+    .ready-count {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--blue);
+      white-space: nowrap;
+    }
+
+    body.bedtime .ready-count {
+      color: #fde047;
+    }
+
+    .tray-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .world-picker {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      flex: 1;
+    }
+
+    .world-btn {
+      padding: 8px 11px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      background: #f1f5f9;
+      color: #334155;
+      border: 2px solid #cbd5e1;
+      transition: all 0.15s ease;
+    }
+
+    body.bedtime .world-btn {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+
+    .world-btn.active {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+      box-shadow: 0 3px 8px rgba(245, 158, 11, 0.25);
+    }
+
+    .btn-tell-story {
+      background: linear-gradient(180deg, #f59e0b 0%, #ea580c 100%);
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 12px 22px;
+      border-radius: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    /* Storybook Screen */
+    .audio-toolbar {
+      background: var(--card-bg);
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      border-radius: var(--radius-xl);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+    }
+
+    body.bedtime .audio-toolbar {
+      border-color: #334155;
+    }
+
+    .audio-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .audio-btns {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .play-btn {
+      padding: 10px 16px;
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: 14px;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-read { background: linear-gradient(180deg, #22c55e, #16a34a); }
+    .btn-pause { background: linear-gradient(180deg, #f59e0b, #d97706); }
+    .btn-stop { background: linear-gradient(180deg, #ef4444, #dc2626); }
+    .btn-nav { background: linear-gradient(180deg, #3b82f6, #2563eb); }
+    .btn-new { background: linear-gradient(180deg, #8b5cf6, #7c3aed); }
+
+    .voice-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    body.bedtime .speed-group {
+      background: #0f172a;
+    }
+
+    .speed-btn {
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .speed-btn.active {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .voice-select {
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 700;
+      max-width: 190px;
+    }
+
+    body.bedtime .voice-select {
+      background: #0f172a;
+      color: #f8fafc;
+      border-color: #475569;
+    }
+
+    /* Storybook Page */
+    .story-card {
+      background: var(--card-bg);
+      border: 4px solid rgba(255, 255, 255, 0.9);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    body.bedtime .story-card {
+      border-color: #334155;
+    }
+
+    .chapter-banner {
+      padding: 20px 18px 16px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .banner-woods { background: linear-gradient(180deg, #bbf7d0 0%, #dcfce7 100%); color: #14532d; }
+    .banner-island { background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 100%); color: #0c4a6e; }
+    .banner-sky { background: linear-gradient(180deg, #ddd6fe 0%, #ede9fe 100%); color: #4c1d95; }
+    .banner-festival { background: linear-gradient(180deg, #fde68a 0%, #fef3c7 100%); color: #78350f; }
+    .banner-campfire { background: linear-gradient(180deg, #312e81 0%, #1e1b4b 100%); color: #fef08a; }
+
+    body.bedtime .chapter-banner {
+      background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%) !important;
+      color: #fde047 !important;
+    }
+
+    .story-book-title {
+      font-size: clamp(22px, 5vw, 30px);
+      margin-bottom: 4px;
+    }
+
+    .chapter-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.78);
+      color: #1e293b;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .stage-cast {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      min-height: 112px;
+    }
+
+    .stage-mon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .stage-mon img {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.2));
+      animation: floatGentle 2.8s ease-in-out infinite;
+    }
+
+    .stage-mon:nth-child(2n) img {
+      animation-delay: 0.45s;
+    }
+
+    .stage-mon:nth-child(3n) img {
+      animation-delay: 0.9s;
+    }
+
+    .stage-mon span {
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.85);
+      color: #1e293b;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .chapter-body {
+      padding: 20px 22px 26px;
+    }
+
+    .chapter-heading {
+      font-size: clamp(20px, 4.5vw, 26px);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .story-para {
+      font-family: var(--font-story);
+      font-size: clamp(18px, 3.6vw, 21px);
+      line-height: 1.72;
+      margin: 0 0 16px 0;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .story-para:hover {
+      background: rgba(148, 163, 184, 0.1);
+    }
+
+    .story-para.speaking {
+      background: #fef9c3;
+      border-color: #f59e0b;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+      color: #1e293b;
+    }
+
+    body.bedtime .story-para.speaking {
+      background: #312e81;
+      border-color: #fde047;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.3);
+      color: #fef9c3;
+    }
+
+    .chapter-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 0 22px 22px;
+    }
+
+    .chapter-dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chap-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-weight: 900;
+      font-size: 13px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    body.bedtime .chap-dot {
+      background: #1e293b;
+      color: #94a3b8;
+    }
+
+    .chap-dot.active {
+      background: #f59e0b;
+      color: #ffffff;
+      transform: scale(1.1);
+    }
+
+    .end-banner {
+      text-align: center;
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #fef3c7, #dcfce7);
+      color: #14532d;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    body.bedtime .end-banner {
+      background: linear-gradient(135deg, #312e81, #1e293b);
+      color: #fde047;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @media (max-width: 560px) {
+      .poke-grid {
+        grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      }
+      .poke-card img {
+        width: 70px;
+        height: 70px;
+      }
+      .stage-mon img {
+        width: 76px;
+        height: 76px;
+      }
+      .chapter-body {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast hidden"></div>
+
+  <div class="app-wrap">
+    <!-- Header -->
+    <header class="studio-header">
+      <div class="brand">
+        <div class="brand-icon">📖</div>
+        <div>
+          <h1>Pokémon Storybook Studio</h1>
+          <p>Pick 1 to 50 Pokémon &amp; listen to your own magical adventure!</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btnBackSelect" class="pill-btn hidden" onclick="backToSelection()">⬅️ Choose Pokémon</button>
+        <button type="button" id="btnBedtime" class="pill-btn" onclick="toggleBedtimeMode()">🌙 Bedtime Mode</button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: CHARACTER SELECTION -->
+    <section id="selectionScreen">
+      <div class="controls-card">
+        <div class="search-row">
+          <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search 50 Pokémon (e.g., Victini, Pikachu, Mew...)" oninput="renderGrid()" />
+          <button type="button" class="action-btn btn-surprise btn-3d" onclick="surpriseMe()">🎲 Surprise Me (4)</button>
+          <button type="button" class="action-btn btn-all btn-3d" onclick="selectAll50()">✨ Select All 50</button>
+          <button type="button" class="action-btn btn-clear btn-3d" onclick="clearSelection()">🧹 Clear</button>
+        </div>
+        <div id="filterRow" class="filter-row"></div>
+      </div>
+
+      <div id="pokeGrid" class="poke-grid"></div>
+    </section>
+
+    <!-- SCREEN 2: STORYBOOK READER -->
+    <section id="storyScreen" class="hidden">
+      <div class="audio-toolbar">
+        <div class="audio-row">
+          <div class="audio-btns">
+            <button type="button" id="btnRead" class="play-btn btn-read btn-3d" onclick="startReadingFromCurrent()">▶️ Read Aloud</button>
+            <button type="button" id="btnPause" class="play-btn btn-pause btn-3d" onclick="togglePauseResume()" disabled>⏸️ Pause</button>
+            <button type="button" id="btnStop" class="play-btn btn-stop btn-3d" onclick="stopReading()" disabled>⏹️ Stop</button>
+            <button type="button" id="btnPrevChap" class="play-btn btn-nav btn-3d" onclick="changeChapter(-1)">⬅️ Prev</button>
+            <button type="button" id="btnNextChap" class="play-btn btn-nav btn-3d" onclick="changeChapter(1)">Next ➡️</button>
+          </div>
+          <button type="button" class="play-btn btn-new btn-3d" onclick="makeNewStory()">✨ Make a New Story</button>
+        </div>
+
+        <div class="audio-row">
+          <div class="voice-controls">
+            <span>Speed:</span>
+            <div class="speed-group">
+              <button type="button" class="speed-btn" data-speed="slow" onclick="setSpeed('slow')">Slow</button>
+              <button type="button" class="speed-btn active" data-speed="normal" onclick="setSpeed('normal')">Normal</button>
+              <button type="button" class="speed-btn" data-speed="fast" onclick="setSpeed('fast')">Fast</button>
+            </div>
+            <span>Voice:</span>
+            <select id="voiceSelect" class="voice-select" onchange="onVoiceChange()"></select>
+          </div>
+          <span style="font-size:12px; font-weight:700; color:var(--text-muted);">💡 Tip: Tap any paragraph to read from there!</span>
+        </div>
+      </div>
+
+      <article class="story-card">
+        <div id="chapterBanner" class="chapter-banner banner-woods">
+          <span id="chapterPill" class="chapter-pill">Chapter 1 of 6</span>
+          <h2 id="storyTitle" class="story-book-title">The Adventure Begins</h2>
+          <div id="stageCast" class="stage-cast"></div>
+        </div>
+
+        <div class="chapter-body">
+          <h3 id="chapterHeading" class="chapter-heading">Chapter 1</h3>
+          <div id="paragraphsContainer"></div>
+          <div id="theEndBanner" class="end-banner hidden">🌟 The End! Great listening, Pokémon Trainer! 🌟</div>
+        </div>
+
+        <div class="chapter-footer">
+          <button type="button" class="play-btn btn-nav btn-3d" onclick="changeChapter(-1)">⬅️ Previous Chapter</button>
+          <div id="chapterDots" class="chapter-dots"></div>
+          <button type="button" class="play-btn btn-nav btn-3d" onclick="changeChapter(1)">Next Chapter ➡️</button>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <!-- Sticky Bottom Selection Tray -->
+  <div id="bottomTray" class="bottom-tray">
+    <div class="tray-inner">
+      <div class="tray-top">
+        <div id="selectedStrip" class="selected-strip"></div>
+        <div id="readyCount" class="ready-count">0 Pokémon Ready</div>
+      </div>
+      <div class="tray-bottom">
+        <div id="worldPicker" class="world-picker"></div>
+        <button type="button" id="btnTellStory" class="btn-tell-story btn-3d" onclick="openStory()">📖 Tell Our Story!</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /***********************************************************************
+       * 1. ARTWORK & FALLBACK SVG
+       ***********************************************************************/
+      const ART_URL = (id) =>
+        `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+
+      const POKEBALL_SVG =
+        'data:image/svg+xml;utf8,' +
+        encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="46" fill="#fff" stroke="#1e293b" stroke-width="6"/>
+            <path d="M4,50 A46,46 0 0,1 96,50 Z" fill="#ef4444" stroke="#1e293b" stroke-width="6"/>
+            <line x1="4" y1="50" x2="96" y2="50" stroke="#1e293b" stroke-width="7"/>
+            <circle cx="50" cy="50" r="14" fill="#fff" stroke="#1e293b" stroke-width="6"/>
+            <circle cx="50" cy="50" r="6" fill="#facc15"/>
+          </svg>`
+        );
+
+      window.imgFallback = function (img) {
+        if (img.dataset.fb) return;
+        img.dataset.fb = '1';
+        img.src = POKEBALL_SVG;
+      };
+
+      /***********************************************************************
+       * 2. ALL 50 ICONIC POKÉMON WITH RICH STORY METADATA
+       ***********************************************************************/
+      const POKEMON_LIST = [
+        { id: 494, name: "Victini", type: "Psychic/Fire", cat: "Mythical & Legendary", mythical: true, adj: "radiant", move: "V-Create", quirk: "sharing lucky golden sparkles and victory cheers", cry: "Victory Star!" },
+        { id: 25,  name: "Pikachu", type: "Electric", cat: "Electric", adj: "cheerful", move: "Thunderbolt", quirk: "nibbling sweet ketchup berries and zig-zagging ahead", cry: "Pika-pi!" },
+        { id: 4,   name: "Charmander", type: "Fire", cat: "Fire", adj: "eager", move: "Ember", quirk: "lighting up dark paths with its warm tail flame", cry: "Char-char!" },
+        { id: 6,   name: "Charizard", type: "Fire/Flying", cat: "Fire", adj: "bold", move: "Flamethrower", quirk: "soaring high above the clouds to scout the horizon", cry: "Roooaaar!" },
+        { id: 1,   name: "Bulbasaur", type: "Grass", cat: "Grass", adj: "gentle", move: "Vine Whip", quirk: "napping in sunny patches and tending tiny wildflowers", cry: "Bulba-saur!" },
+        { id: 7,   name: "Squirtle", type: "Water", cat: "Water", adj: "playful", move: "Water Gun", quirk: "wearing cool sunglasses and sliding on smooth rocks", cry: "Squirtle-squirt!" },
+        { id: 133, name: "Eevee", type: "Normal", cat: "Other", adj: "curious", move: "Swift", quirk: "chasing fluttering butterflies with its fluffy tail", cry: "Ee-voi!" },
+        { id: 39,  name: "Jigglypuff", type: "Fairy", cat: "Psychic/Fairy", adj: "musical", move: "Sing", quirk: "humming cheerful melodies that make flowers sway", cry: "Jiggly-puff!" },
+        { id: 143, name: "Snorlax", type: "Normal", cat: "Other", adj: "cozy", move: "Body Slam", quirk: "carrying an extra basket of honey pancakes for everyone", cry: "Snooor-lax!" },
+        { id: 52,  name: "Meowth", type: "Normal", cat: "Other", adj: "clever", move: "Pay Day", quirk: "spotting shiny coins and hidden trinkets from a mile away", cry: "Meowth, that's right!" },
+        { id: 54,  name: "Psyduck", type: "Water", cat: "Water", adj: "silly", move: "Confusion", quirk: "scratching its head until a brilliant idea pops out", cry: "Psy-yi-yi!" },
+        { id: 94,  name: "Gengar", type: "Ghost", cat: "Other", adj: "mischievous", move: "Shadow Ball", quirk: "making funny shadow puppets to make friends giggle", cry: "Gen-gaaar!" },
+        { id: 149, name: "Dragonite", type: "Dragon/Flying", cat: "Other", adj: "kind-hearted", move: "Hurricane", quirk: "delivering friendly letters across oceans in minutes", cry: "Draaa-gonite!" },
+        { id: 151, name: "Mew", type: "Psychic", cat: "Mythical & Legendary", adj: "whimsical", move: "Psychic", quirk: "bouncing on invisible pink bubbles and giggling", cry: "Mew-mew!" },
+        { id: 150, name: "Mewtwo", type: "Psychic", cat: "Mythical & Legendary", adj: "wise", move: "Psystrike", quirk: "floating calmly while solving tricky riddles in seconds", cry: "Stand strong!" },
+        { id: 131, name: "Lapras", type: "Water/Ice", cat: "Water", adj: "graceful", move: "Ice Beam", quirk: "singing soothing ocean songs while ferrying friends across water", cry: "Laaa-pras!" },
+        { id: 37,  name: "Vulpix", type: "Fire", cat: "Fire", adj: "graceful", move: "Will-O-Wisp", quirk: "grooming its six curled tails and making floating lantern lights", cry: "Vul-vulpix!" },
+        { id: 58,  name: "Growlithe", type: "Fire", cat: "Fire", adj: "loyal", move: "Flame Wheel", quirk: "sniffing out secret trails and wagging its fluffy tail", cry: "Arf-growl!" },
+        { id: 175, name: "Togepi", type: "Fairy", cat: "Psychic/Fairy", adj: "joyful", move: "Metronome", quirk: "wiggling its tiny arms to spread good luck everywhere", cry: "Toge-priii!" },
+        { id: 172, name: "Pichu", type: "Electric", cat: "Electric", adj: "energetic", move: "Thunder Shock", quirk: "hopping excitedly and making tiny happy sparks", cry: "Pi-chu-chu!" },
+        { id: 197, name: "Umbreon", type: "Dark", cat: "Other", adj: "calm", move: "Dark Pulse", quirk: "glowing with golden rings whenever twilight falls", cry: "Um-breon!" },
+        { id: 196, name: "Espeon", type: "Psychic", cat: "Psychic/Fairy", adj: "bright", move: "Morning Sun", quirk: "sensing gentle breezes with its velvety ears", cry: "Es-peon!" },
+        { id: 249, name: "Lugia", type: "Psychic/Flying", cat: "Mythical & Legendary", adj: "majestic", move: "Aeroblast", quirk: "calming stormy waves with a single gentle wingbeat", cry: "Luuu-gia!" },
+        { id: 155, name: "Cyndaquil", type: "Fire", cat: "Fire", adj: "shy-but-brave", move: "Flame Charge", quirk: "puffing cozy little sparks whenever it gets excited", cry: "Cynda-quil!" },
+        { id: 158, name: "Totodile", type: "Water", cat: "Water", adj: "bouncy", move: "Aqua Tail", quirk: "doing happy little dance steps by every puddle", cry: "Toto-dile!" },
+        { id: 152, name: "Chikorita", type: "Grass", cat: "Grass", adj: "sweet", move: "Razor Leaf", quirk: "waving its fragrant leaf to fill the air with a sunny scent", cry: "Chiko-rita!" },
+        { id: 258, name: "Mudkip", type: "Water", cat: "Water", adj: "friendly", move: "Water Pulse", quirk: "splashing happily in clear streams and sensing ripples with its fin", cry: "Mud-kip!" },
+        { id: 255, name: "Torchic", type: "Fire", cat: "Fire", adj: "plucky", move: "Ember", quirk: "pecking at crunchy berries and giving warm fluffy hugs", cry: "Tor-chic!" },
+        { id: 252, name: "Treecko", type: "Grass", cat: "Grass", adj: "cool", move: "Leaf Blade", quirk: "perching on high branches to keep a sharp lookout", cry: "Tree-cko!" },
+        { id: 282, name: "Gardevoir", type: "Psychic/Fairy", cat: "Psychic/Fairy", adj: "protective", move: "Moonblast", quirk: "creating shimmering shields to keep every friend safe", cry: "Gar-devoir!" },
+        { id: 384, name: "Rayquaza", type: "Dragon/Flying", cat: "Mythical & Legendary", adj: "mighty", move: "Dragon Ascent", quirk: "weaving emerald ribbons through the starry sky", cry: "Ray-quaaaza!" },
+        { id: 385, name: "Jirachi", type: "Steel/Psychic", cat: "Mythical & Legendary", adj: "dreamy", move: "Doom Desire", quirk: "writing kind wishes on fluttering paper star tags", cry: "Jira-chi!" },
+        { id: 393, name: "Piplup", type: "Water", cat: "Water", adj: "proud", move: "Bubble Beam", quirk: "marching with its chest puffed out and blowing rainbow bubbles", cry: "Pip-lup!" },
+        { id: 390, name: "Chimchar", type: "Fire", cat: "Fire", adj: "acrobatic", move: "Flame Wheel", quirk: "doing joyful cartwheels and climbing tall trees in a flash", cry: "Chim-char!" },
+        { id: 387, name: "Turtwig", type: "Grass", cat: "Grass", adj: "steady", move: "Razor Leaf", quirk: "drinking fresh morning dew so its tiny twig stays perky", cry: "Tur-twig!" },
+        { id: 448, name: "Lucario", type: "Fighting/Steel", cat: "Other", adj: "noble", move: "Aura Sphere", quirk: "sensing the kind hearts of everyone nearby", cry: "Lu-cario!" },
+        { id: 445, name: "Garchomp", type: "Dragon/Ground", cat: "Other", adj: "swift", move: "Dragon Claw", quirk: "zooming like a friendly jet plane to rescue lost hats", cry: "Gar-chomp!" },
+        { id: 501, name: "Oshawott", type: "Water", cat: "Water", adj: "spirited", move: "Razor Shell", quirk: "polishing its shiny scalchop shell until it sparkles", cry: "Osha-wott!" },
+        { id: 498, name: "Tepig", type: "Fire", cat: "Fire", adj: "warm-hearted", move: "Nitro Charge", quirk: "roasting sweet apples for snack time with tiny nose puffs", cry: "Te-pig!" },
+        { id: 495, name: "Snivy", type: "Grass", cat: "Grass", adj: "smart", move: "Leaf Tornado", quirk: "planning clever shortcuts with a confident little smile", cry: "Sni-vy!" },
+        { id: 570, name: "Zorua", type: "Dark", cat: "Other", adj: "tricky", move: "Night Daze", quirk: "playing harmless hide-and-seek illusions that make everyone laugh", cry: "Zo-rua!" },
+        { id: 658, name: "Greninja", type: "Water/Dark", cat: "Water", adj: "nimble", move: "Water Shuriken", quirk: "leaping silently from treetop to treetop like a water ninja", cry: "Gre-ninja!" },
+        { id: 700, name: "Sylveon", type: "Fairy", cat: "Psychic/Fairy", adj: "affectionate", move: "Dazzling Gleam", quirk: "holding friends' paws with its soft ribbons to cheer them up", cry: "Syl-veon!" },
+        { id: 722, name: "Rowlet", type: "Grass/Flying", cat: "Grass", adj: "sleepy-cute", move: "Leafage", quirk: "tilting its round head and snoozing cozily in backpacks", cry: "Hoo-rowlet!" },
+        { id: 778, name: "Mimikyu", type: "Ghost/Fairy", cat: "Psychic/Fairy", adj: "sweet-natured", move: "Play Rough", quirk: "fixing its handmade costume so it can make new best friends", cry: "Mimi-kyu!" },
+        { id: 813, name: "Scorbunny", type: "Fire", cat: "Fire", adj: "zippy", move: "Ember", quirk: "bouncing on its warm feet and racing the wind", cry: "Scor-bunny!" },
+        { id: 815, name: "Cinderace", type: "Fire", cat: "Fire", adj: "athletic", move: "Pyro Ball", quirk: "juggling glowing pebbles like a champion soccer star", cry: "Cin-derace!" },
+        { id: 906, name: "Sprigatito", type: "Grass", cat: "Grass", adj: "fragrant", move: "Magical Leaf", quirk: "kneading soft moss with its paws to release a sweet minty breeze", cry: "Spri-gatito!" },
+        { id: 909, name: "Fuecoco", type: "Fire", cat: "Fire", adj: "cheerful", move: "Incinerate", quirk: "singing happy little tunes while hunting for crunchy berries", cry: "Fue-coco!" },
+        { id: 912, name: "Quaxly", type: "Water", cat: "Water", adj: "tidy", move: "Aqua Jet", quirk: "smoothing its shiny blue crest so it always looks adventure-ready", cry: "Quax-ly!" }
+      ];
+
+      const FILTERS = ["All", "Fire", "Water", "Grass", "Electric", "Psychic/Fairy", "Mythical & Legendary", "Other"];
+
+      const STORY_WORLDS = [
+        {
+          key: "woods",
+          label: "🌲 Whispering Woods",
+          bannerClass: "banner-woods",
+          place: "the Whispering Woods",
+          landmark: "the Ancient Lantern Tree",
+          treasure: "the Golden Acorn Bell",
+          obstacle1: "a tangled bridge of sleepy silver brambles",
+          obstacle2: "a swirling mist maze full of giggling fireflies",
+          helper: "a tiny family of friendly woodland Pichu and Butterfree",
+          celebration: "a glowing picnic beneath the Lantern Tree with sweet Pecha berry pie"
+        },
+        {
+          key: "island",
+          label: "🌊 Crystal Island",
+          bannerClass: "banner-island",
+          place: "Crystal Island",
+          landmark: "the Rainbow Coral Lighthouse",
+          treasure: "the Singing Prism Pearl",
+          obstacle1: "a shimmering tidepool canyon with slippery stepping stones",
+          obstacle2: "a giant bubble whirlpool guarding the lighthouse cove",
+          helper: "a cheerful pod of playful Wingull and Corsola",
+          celebration: "a sunset beach dance with glowing sea-glass lanterns and cold berry smoothies"
+        },
+        {
+          key: "sky",
+          label: "🚀 Starlight Sky Kingdom",
+          bannerClass: "banner-sky",
+          place: "the Starlight Sky Kingdom",
+          landmark: "the Cloudtop Observatory",
+          treasure: "the Comet Compass",
+          obstacle1: "a gap between two bouncy marshmallow clouds",
+          obstacle2: "a playful whirlwind of spinning stardust rings",
+          helper: "a flock of twinkling Minior and gentle Swablu",
+          celebration: "a floating fireworks parade where shooting stars painted rainbows across the clouds"
+        },
+        {
+          key: "festival",
+          label: "🏆 Grand Victory Festival",
+          bannerClass: "banner-festival",
+          place: "the Grand Victory Festival",
+          landmark: "the Sunbeam Arena",
+          treasure: "the Friendship Trophy",
+          obstacle1: "the Giant Bouncy Ribbon Obstacle Course",
+          obstacle2: "the Mystery Riddle Maze of Golden Flags",
+          helper: "cheering festival volunteers and musical Chatot",
+          celebration: "a confetti-filled Victory Parade with warm malasadas, music, and high-fives"
+        },
+        {
+          key: "campfire",
+          label: "🌙 Cozy Bedtime Campfire",
+          bannerClass: "banner-campfire",
+          place: "Moonbeam Meadow",
+          landmark: "the Cozy Starlight Campfire",
+          treasure: "the Lullaby Star Lantern",
+          obstacle1: "a sleepy brook where the stepping stones needed gentle lantern light",
+          obstacle2: "a hill of soft lavender pillows where a lost lullaby note was hiding",
+          helper: "a gentle chorus of twinkling Volbeat and Illumise",
+          celebration: "a snuggly campfire circle with warm cocoa, toasted marshmallows, and a peaceful starry sky"
+        }
+      ];
+
+      /***********************************************************************
+       * 3. APP STATE
+       ***********************************************************************/
+      let selectedIds = new Set([25, 494, 4, 7]); // Default fun starter quartet (Pikachu, Victini, Charmander, Squirtle)
+      let activeFilter = "All";
+      let activeWorldKey = "woods";
+      let bedtimeMode = false;
+      let storyVariation = 0;
+
+      let currentStory = null; // { title, chapters: [{ title, cast: [], paragraphs: [] }] }
+      let currentChapterIdx = 0;
+      let currentParaIdx = 0;
+      let isReading = false;
+      let isPaused = false;
+      let readSpeed = "normal"; // slow, normal, fast
+      let selectedVoiceName = "";
+      let speechToken = 0;
+
+      /***********************************************************************
+       * 4. WEB AUDIO CHIME (PAGE TURN)
+       ***********************************************************************/
+      let audioCtx = null;
+      function playPageChime() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const notes = bedtimeMode ? [392, 493.88, 587.33] : [523.25, 659.25, 783.99];
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.11);
+            gain.gain.setValueAtTime(0.11, audioCtx.currentTime + i * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.11 + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + i * 0.11);
+            osc.stop(audioCtx.currentTime + i * 0.11 + 0.35);
+          });
+        } catch (e) {}
+      }
+
+      /***********************************************************************
+       * 5. SELECTION SCREEN UI
+       ***********************************************************************/
+      function renderFilters() {
+        const row = document.getElementById("filterRow");
+        row.innerHTML = "";
+        FILTERS.forEach((f) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "filter-pill" + (activeFilter === f ? " active" : "");
+          btn.textContent = f;
+          btn.onclick = () => {
+            activeFilter = f;
+            renderFilters();
+            renderGrid();
+          };
+          row.appendChild(btn);
+        });
+      }
+
+      function renderWorldPicker() {
+        const picker = document.getElementById("worldPicker");
+        picker.innerHTML = "";
+        STORY_WORLDS.forEach((w) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "world-btn" + (activeWorldKey === w.key ? " active" : "");
+          btn.textContent = w.label;
+          btn.onclick = () => {
+            activeWorldKey = w.key;
+            renderWorldPicker();
+          };
+          picker.appendChild(btn);
+        });
+      }
+
+      window.renderGrid = function () {
+        const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+        const grid = document.getElementById("pokeGrid");
+        grid.innerHTML = "";
+
+        const filtered = POKEMON_LIST.filter((p) => {
+          const matchFilter = activeFilter === "All" || p.cat === activeFilter;
+          const matchSearch =
+            !q ||
+            p.name.toLowerCase().includes(q) ||
+            p.type.toLowerCase().includes(q) ||
+            String(p.id) === q;
+          return matchFilter && matchSearch;
+        });
+
+        filtered.forEach((p) => {
+          const isSel = selectedIds.has(p.id);
+          const card = document.createElement("div");
+          card.className =
+            "poke-card" +
+            (p.mythical ? " mythical-card" : "") +
+            (isSel ? " selected" : "");
+          card.onclick = () => togglePokemon(p.id);
+
+          card.innerHTML = `
+            ${p.mythical ? '<span class="mythical-badge">✨ Mythical</span>' : ""}
+            ${isSel ? '<span class="check-badge">✓</span>' : ""}
+            <img src="${ART_URL(p.id)}" alt="${p.name}" loading="lazy" onerror="imgFallback(this)" />
+            <div class="poke-name">${p.name}</div>
+            <span class="poke-type-tag">${p.type}</span>
+            <div class="poke-meta">#${p.id}</div>
+          `;
+          grid.appendChild(card);
+        });
+      };
+
+      function togglePokemon(id) {
+        if (selectedIds.has(id)) {
+          selectedIds.delete(id);
+        } else {
+          selectedIds.add(id);
+        }
+        renderGrid();
+        renderTray();
+      }
+
+      window.surpriseMe = function () {
+        selectedIds.clear();
+        const pool = [...POKEMON_LIST].sort(() => Math.random() - 0.5);
+        for (let i = 0; i < 4; i++) selectedIds.add(pool[i].id);
+        renderGrid();
+        renderTray();
+        showToast("🎲 Picked 4 surprise Pokémon!");
+      };
+
+      window.selectAll50 = function () {
+        POKEMON_LIST.forEach((p) => selectedIds.add(p.id));
+        renderGrid();
+        renderTray();
+        showToast("✨ All 50 Pokémon selected for a Grand Expedition!");
+      };
+
+      window.clearSelection = function () {
+        selectedIds.clear();
+        renderGrid();
+        renderTray();
+      };
+
+      function renderTray() {
+        const strip = document.getElementById("selectedStrip");
+        const countEl = document.getElementById("readyCount");
+        const btnTell = document.getElementById("btnTellStory");
+        const chosen = getSelectedPokemon();
+
+        strip.innerHTML = "";
+        const maxAvatars = 14;
+        chosen.slice(0, maxAvatars).forEach((p) => {
+          const img = document.createElement("img");
+          img.className = "mini-avatar";
+          img.src = ART_URL(p.id);
+          img.alt = p.name;
+          img.title = p.name;
+          img.onerror = () => window.imgFallback(img);
+          strip.appendChild(img);
+        });
+
+        if (chosen.length > maxAvatars) {
+          const more = document.createElement("span");
+          more.style.fontSize = "12px";
+          more.style.fontWeight = "800";
+          more.style.color = "var(--text-muted)";
+          more.textContent = `+${chosen.length - maxAvatars} more`;
+          strip.appendChild(more);
+        }
+
+        countEl.textContent =
+          chosen.length === 1 ? "1 Pokémon Ready" : `${chosen.length} Pokémon Ready`;
+        btnTell.disabled = chosen.length === 0;
+      }
+
+      function getSelectedPokemon() {
+        return POKEMON_LIST.filter((p) => selectedIds.has(p.id));
+      }
+
+      /***********************************************************************
+       * 6. LONG 6-CHAPTER PROCEDURAL STORY ENGINE (~1,100–1,600+ WORDS)
+       ***********************************************************************/
+      function joinNames(list) {
+        if (list.length === 0) return "";
+        if (list.length === 1) return list[0].name;
+        if (list.length === 2) return `${list[0].name} and ${list[1].name}`;
+        return `${list.slice(0, -1).map((p) => p.name).join(", ")}, and ${list[list.length - 1].name}`;
+      }
+
+      function generateLongStory(chosen, world, seed) {
+        const count = chosen.length;
+        // Rotate cast order slightly on new story variations
+        const ordered = chosen.map((_, i) => chosen[(i + seed) % count]);
+        const leader = ordered[0];
+        const second = ordered[1] || leader;
+        const third = ordered[2] || second;
+        const fourth = ordered[3] || leader;
+
+        const quests = [
+          `find ${world.treasure} before the sunset bells chimed`,
+          `deliver a glowing Starlight Invitation to ${world.landmark}`,
+          `solve the musical riddle of ${world.treasure} and share its magic with everyone`
+        ];
+        const questGoal = quests[seed % quests.length];
+
+        const timeOpeners = [
+          "On a bright, breezy morning filled with cotton-candy clouds",
+          "Just as golden sunbeams danced across the treetops",
+          "On a sparkling afternoon when the air smelled like sweet Pecha berries"
+        ];
+        const opener = timeOpeners[seed % timeOpeners.length];
+
+        // Distribute ALL chosen Pokémon into 6 chapter spotlight casts so EVERY Pokémon appears!
+        const chapterCasts = [[], [], [], [], [], []];
+        if (count <= 6) {
+          for (let c = 0; c < 6; c++) chapterCasts[c] = ordered.slice(0, 6);
+        } else {
+          // Spread all 7–50 Pokémon across chapters 1–5, and put a grand finale cast in chapter 6
+          ordered.forEach((p, idx) => {
+            const targetChap = idx % 5; // chapters 0..4
+            chapterCasts[targetChap].push(p);
+          });
+          // Ensure every chapter has at least 3 spotlight stars
+          for (let c = 0; c < 5; c++) {
+            if (chapterCasts[c].length === 0) chapterCasts[c].push(leader);
+          }
+          chapterCasts[5] = ordered.slice(0, 8);
+        }
+
+        const title =
+          count === 1
+            ? `${leader.name}'s Big Adventure in ${world.place}`
+            : count <= 6
+            ? `${joinNames(ordered.slice(0, 3))}${count > 3 ? " & Friends" : ""} in ${world.place}`
+            : `The Grand ${count}-Pokémon Expedition of ${world.place}`;
+
+        const chapters = [];
+
+        // ---- CHAPTER 1: THE CALL TO ADVENTURE ----
+        if (count === 1) {
+          chapters.push({
+            title: "Chapter 1: A Sparkling Invitation",
+            cast: [leader],
+            paragraphs: [
+              `${opener}, ${leader.adj} ${leader.name} was happily ${leader.quirk} near the edge of ${world.place}. Suddenly, a shimmering ribbon floated down from the sky and landed right at ${leader.name}'s paws. Written in glowing golden ink was a friendly message: "Brave traveler, ${world.landmark} needs your help to ${questGoal}!"`,
+              `"${leader.cry}" cheered ${leader.name}, hopping with excitement. Even though it was a solo journey, ${leader.name} felt brave and ready. Before setting off, ${leader.name} packed a small backpack with crunchy berries, a map drawn on a big leaf, and a warm smile.`,
+              `Just as ${leader.name} took the first step down the winding path, ${world.helper} appeared and waved hello. "We heard you are heading to ${world.landmark}!" they chimed happily. "If you ever need a friendly cheer, just call out!" With a joyful wave, ${leader.name} stepped deeper into ${world.place}, ready for whatever wonders waited ahead.`
+            ]
+          });
+        } else if (count <= 6) {
+          const teamStr = joinNames(ordered);
+          chapters.push({
+            title: "Chapter 1: The Team Gathers",
+            cast: chapterCasts[0],
+            paragraphs: [
+              `${opener}, a wonderful group of friends gathered at the entrance to ${world.place}: ${teamStr}. ${leader.name} was busy ${leader.quirk}, while ${second.name} couldn't stop giggling and ${second.quirk}.`,
+              `Suddenly, a twinkling golden envelope fluttered down from above and landed right between ${leader.name} and ${second.name}. "${leader.cry}" called ${leader.name}, opening the letter carefully. Inside was an invitation asking their team to travel to ${world.landmark} and ${questGoal}!`,
+              `"${second.cry}" cheered ${second.name}, bouncing on its toes. "${third.name}, are you ready for the best adventure ever?" ${third.adj.charAt(0).toUpperCase() + third.adj.slice(1)} ${third.name} grinned brightly and replied, "${third.cry} Let's stick together and help each other every step of the way!"`,
+              `With backpacks full of snacks and hearts full of curiosity, ${teamStr} linked up along the sparkling trail. The breeze whispered gently through ${world.place}, welcoming the friends as their grand quest began.`
+            ]
+          });
+        } else {
+          const team1 = chapterCasts[0];
+          const scoutA = team1[0];
+          const scoutB = team1[1] || leader;
+          chapters.push({
+            title: "Chapter 1: The Grand Expedition Begins",
+            cast: team1.slice(0, 8),
+            paragraphs: [
+              `${opener}, an extraordinary gathering of ${count} Pokémon met at the gateway of ${world.place}! Banners fluttered in the breeze, laughter echoed everywhere, and ${leader.adj} ${leader.name} stood atop a smooth mossy rock to welcome the whole expedition.`,
+              `"${leader.cry}" announced ${leader.name} with a beaming smile. "Today, all ${count} of us are traveling together to ${world.landmark} to ${questGoal}! Every single Pokémon here has a special talent, and we will need every one of you!"`,
+              `Leading the very first scout squad were ${joinNames(team1)}. ${scoutA.name} immediately took point while ${scoutA.quirk}, and ${scoutB.name} trotted right beside it, ${scoutB.quirk}. "${scoutB.cry}" cheered ${scoutB.name}, waving a bright trail flag so no one would fall behind.`,
+              `With a joyful chorus of cheers from all ${count} friends, the great expedition marched forward into ${world.place}, ready to discover every secret along the way.`
+            ]
+          });
+        }
+
+        // ---- CHAPTER 2: INTO THE WONDERLAND ----
+        if (count === 1) {
+          chapters.push({
+            title: `Chapter 2: Wonders of ${world.place}`,
+            cast: [leader],
+            paragraphs: [
+              `The deeper ${leader.name} walked into ${world.place}, the more magical everything became. Colorful lanterns bobbed gently in the breeze, and musical chimes rang softly whenever a butterfly brushed past a leaf.`,
+              `Along the way, ${leader.name} met a tiny lost berry-cart whose wooden wheel had wobbled loose. Without hesitating, ${leader.name} knelt down and gently pushed the wheel back into place, using a careful touch of ${leader.move} to clear the pebbles from the road.`,
+              `"Thank you so much, ${leader.name}!" cheered ${world.helper}, offering two shiny Oran berries in return. "${leader.cry}" laughed ${leader.name}, tucking the berries safely into its pack. Helping others made the journey feel even brighter, and soon the first big challenge came into view.`
+            ]
+          });
+        } else if (count <= 6) {
+          const spotA = ordered[1 % count];
+          const spotB = ordered[2 % count];
+          chapters.push({
+            title: `Chapter 2: Clues Along the Trail`,
+            cast: chapterCasts[1],
+            paragraphs: [
+              `As the friends strolled deeper into ${world.place}, the trail sparkled with colorful pebbles and singing breezes. ${spotA.name} noticed something shiny tucked beside a mossy stone—a painted wooden signpost pointing toward ${world.landmark}!`,
+              `"Look over here, everyone! ${spotA.cry}" called ${spotA.name}. ${spotB.name} hurried over, ${spotB.quirk}, and carefully dusted off the glowing arrows on the sign. "It says the shortest path goes right past the singing meadow!"`,
+              `Along the meadow, ${fourth.name} spotted a small basket of dropped berries belonging to ${world.helper}. Working together, ${joinNames(ordered)} gathered every single berry in record time. In return, their new friends shared a secret map shortcut that glowed softly in the sunlight.`,
+              `Laughing and chatting, the team followed the glowing trail until they reached the edge of their very first big puzzle.`
+            ]
+          });
+        } else {
+          const team2 = chapterCasts[1];
+          const s1 = team2[0];
+          const s2 = team2[1] || s1;
+          chapters.push({
+            title: "Chapter 2: The Mapmakers' Discovery",
+            cast: team2.slice(0, 8),
+            paragraphs: [
+              `As the ${count}-Pokémon expedition wound deeper into ${world.place}, it was time for the second squad to shine: ${joinNames(team2)}! Their job was to read the sparkling trail markers and keep everyone smiling.`,
+              `${s1.adj.charAt(0).toUpperCase() + s1.adj.slice(1)} ${s1.name} spotted a hidden stone archway covered in musical symbols. "${s1.cry}" called ${s1.name}, pointing proudly. Right beside it, ${s2.name} was ${s2.quirk} and noticed that the symbols matched the rhythm of a cheerful clapping game.`,
+              `Together, ${joinNames(team2)} clapped the happy melody in unison. With a gentle chime, the archway shimmered and revealed a wide, sunlit path lined with glowing flowers! Every teammate behind them burst into applause.`,
+              `Energized by the discovery, the whole expedition hurried forward toward the first major obstacle guarding ${world.landmark}.`
+            ]
+          });
+        }
+
+        // ---- CHAPTER 3: THE FIRST BIG OBSTACLE ----
+        if (count === 1) {
+          chapters.push({
+            title: "Chapter 3: The First Big Challenge",
+            cast: [leader],
+            paragraphs: [
+              `Right ahead lay ${world.obstacle1}. There was no way to walk straight across without a clever plan! ${leader.name} paused, took a deep breath, and looked carefully from left to right.`,
+              `"I know!" said ${leader.name}. "${leader.cry}" Remembering how strong and creative it could be, ${leader.name} stepped forward and unleashed a dazzling burst of ${leader.move}!`,
+              `Sparkles of light danced across ${world.obstacle1}, gently opening a safe, smooth path right down the middle. ${world.helper} cheered from the sidelines as ${leader.name} skipped across without a single stumble. "That was amazing!" ${leader.name} beamed, feeling prouder than ever.`
+            ]
+          });
+        } else if (count <= 6) {
+          const hero1 = ordered[0];
+          const hero2 = ordered[1 % count];
+          chapters.push({
+            title: "Chapter 3: Teamwork Saves the Day",
+            cast: chapterCasts[2],
+            paragraphs: [
+              `Suddenly, the path came to a halt in front of ${world.obstacle1}! The friends peered across carefully. "Whoa," whispered ${hero2.name}. "How are we going to get past that?"`,
+              `${hero1.adj.charAt(0).toUpperCase() + hero1.adj.slice(1)} ${hero1.name} stepped forward with a confident grin. "If we combine our moves, we can make a safe path for everyone! Ready, ${hero2.name}? ${hero1.cry}"`,
+              `"Ready! ${hero2.cry}" answered ${hero2.name}. On the count of three, ${hero1.name} used ${hero1.move} while ${hero2.name} followed right behind with ${hero2.move}! The two moves swirled together in a brilliant rainbow of light, transforming ${world.obstacle1} into a sturdy, glittering walkway.`,
+              `${joinNames(ordered)} cheered and high-fived each other as they crossed safely to the other side. Nothing could stop friends who worked together!`
+            ]
+          });
+        } else {
+          const team3 = chapterCasts[2];
+          const h1 = team3[0];
+          const h2 = team3[1] || h1;
+          const h3 = team3[2] || h2;
+          chapters.push({
+            title: "Chapter 3: Crossing the First Barrier",
+            cast: team3.slice(0, 8),
+            paragraphs: [
+              `Ahead of the expedition stretched ${world.obstacle1}. It looked tricky, so the third squad stepped forward to lead the way: ${joinNames(team3)}!`,
+              `"Leave this to us! ${h1.cry}" called ${h1.name}, stepping up bravely. First, ${h1.name} used ${h1.move} to clear the way, while ${h2.name} added a sparkling burst of ${h2.move} to steady the path. Then ${h3.name} pitched in while ${h3.quirk}, making sure every step was safe and smooth.`,
+              `One by one, the entire squad of ${joinNames(team3)} cheered as all ${count} Pokémon crossed over safely. Even the smallest travelers bounced across with huge grins on their faces.`,
+              `"Hooray for Squad Three!" echoed across ${world.place} as the expedition pressed on toward the heart of the adventure.`
+            ]
+          });
+        }
+
+        // ---- CHAPTER 4: A COZY REST & A SECOND MYSTERY ----
+        if (count === 1) {
+          chapters.push({
+            title: "Chapter 4: The Mystery Ahead",
+            cast: [leader],
+            paragraphs: [
+              `After crossing safely, ${leader.name} stopped beside a sparkling spring for a quick snack. Sharing one of the Oran berries with ${world.helper}, ${leader.name} listened as the breeze carried a soft, musical hum from just over the next hill.`,
+              `Following the gentle sound, ${leader.name} soon arrived at ${world.obstacle2}. Swirling patterns of light spun slowly in the air, hiding the final gate to ${world.landmark}.`,
+              `"Hmm," thought ${leader.name}, tilting its head. "If I listen closely to the rhythm and stay calm, I can find the way through!" Taking a steady breath, ${leader.name} stepped toward the glowing mystery with determination.`
+            ]
+          });
+        } else if (count <= 6) {
+          const m1 = ordered[(count - 1) % count];
+          const m2 = ordered[(count - 2 + count) % count];
+          chapters.push({
+            title: "Chapter 4: Snacks, Giggles, and a Riddle",
+            cast: chapterCasts[3],
+            paragraphs: [
+              `Before tackling the final stretch, the friends paused in a sunny clearing to share sweet berries and catch their breath. ${m1.name} made everyone laugh by ${m1.quirk}, and ${m2.name} shared a funny story that had the whole group giggling.`,
+              `Just as they packed up their picnic blanket, a shimmering breeze drifted over the hill. Ahead lay ${world.obstacle2}, swirling gently right in front of ${world.landmark}!`,
+              `"Look at the glowing pattern!" said ${m2.adj} ${m2.name}. "${m2.cry} It's like a giant puzzle!" ${m1.name} nodded brightly and replied, "${m1.cry} If we each take a turn and listen to each other, we'll solve it in no time!"`,
+              `Standing shoulder to shoulder, the friends stepped up to the swirling lights, ready for their biggest moment yet.`
+            ]
+          });
+        } else {
+          const team4 = chapterCasts[3];
+          const p1 = team4[0];
+          const p2 = team4[1] || p1;
+          chapters.push({
+            title: "Chapter 4: The Puzzle Solvers",
+            cast: team4.slice(0, 8),
+            paragraphs: [
+              `After a cheerful berry-snack break, the expedition reached ${world.obstacle2}, which shimmered right outside ${world.landmark}. Now it was the fourth squad's turn to take center stage: ${joinNames(team4)}!`,
+              `${p1.adj.charAt(0).toUpperCase() + p1.adj.slice(1)} ${p1.name} studied the swirling lights carefully. "${p1.cry}" it called out. "Look! Every time we send a gentle spark of energy into the rings, they light up in rainbow order!"`,
+              `${p2.name} beamed while ${p2.quirk} and stepped beside ${p1.name}. Working in harmony, ${joinNames(team4)} sent waves of ${p1.move} and ${p2.move} dancing into the air. The swirling mist parted like a velvet curtain, revealing the gleaming entrance to ${world.landmark}!`,
+              `A massive cheer rose from all ${count} Pokémon as the grand doors opened wide before them.`
+            ]
+          });
+        }
+
+        // ---- CHAPTER 5: THE GRAND FINALE AT THE LANDMARK ----
+        if (count === 1) {
+          chapters.push({
+            title: `Chapter 5: Shining at ${world.landmark}`,
+            cast: [leader],
+            paragraphs: [
+              `Stepping through the glowing mist, ${leader.name} arrived at ${world.landmark}—and what a breathtaking sight it was! Right in the center rested ${world.treasure}, waiting for a kind and courageous Pokémon to awaken its magic.`,
+              `"${leader.cry}" called ${leader.name}, pouring all of its heart into one magnificent, sparkling display of ${leader.move}! Golden light rippled outward like waves on a calm pond.`,
+              `${world.treasure} chimed with the sweetest melody ${leader.name} had ever heard, sending showers of warm starlight across all of ${world.place}. ${world.helper} danced in circles, cheering for the bravest hero of the day!`
+            ]
+          });
+        } else if (count <= 6) {
+          const finisher = ordered[count - 1];
+          chapters.push({
+            title: `Chapter 5: Magic at ${world.landmark}`,
+            cast: chapterCasts[4],
+            paragraphs: [
+              `With ${world.obstacle2} solved, ${joinNames(ordered)} stepped triumphantly into ${world.landmark}! Right in the middle glowed ${world.treasure}, shimmering softly like a rainbow prism.`,
+              `"We made it! ${finisher.cry}" cheered ${finisher.name}. To awaken ${world.treasure}, every friend stepped into a circle around it. First ${leader.name} sent out a sparkling ribbon of ${leader.move}, then ${second.name} added ${second.move}, and ${finisher.name} crowned it all with a dazzling ${finisher.move}!`,
+              `WHOOSH! A fountain of gentle golden sparkles rose high into the sky and rained softly over ${world.place}. ${world.treasure} sang a joyful chime, and ${world.helper} rushed over clapping and cheering.`,
+              `The friends hugged in a big happy huddle—they had completed their quest together!`
+            ]
+          });
+        } else {
+          const team5 = chapterCasts[4];
+          const f1 = team5[0];
+          const f2 = team5[1] || leader;
+          chapters.push({
+            title: `Chapter 5: The Finale at ${world.landmark}`,
+            cast: team5.slice(0, 8),
+            paragraphs: [
+              `At last, all ${count} Pokémon arrived at the breathtaking heart of ${world.landmark}, where ${world.treasure} rested upon a gleaming pedestal! Stepping forward for the grand finale was the fifth squad: ${joinNames(team5)}!`,
+              `"This moment is for all of us! ${f1.cry}" shouted ${f1.name}, unleashing a radiant ${f1.move} into the sky. Right beside it, ${f2.name} launched a shimmering ${f2.move} while the rest of ${joinNames(team5)} added their own colorful sparkles.`,
+              `Every single one of the ${count} Pokémon joined in with a thunderous cheer! ${world.treasure} glowed brighter than a hundred lanterns, filling ${world.place} with music, warmth, and shimmering confetti.`,
+              `${world.helper} danced with joy as the entire expedition celebrated their incredible victory.`
+            ]
+          });
+        }
+
+        // ---- CHAPTER 6: CELEBRATION & HAPPY ENDING ----
+        const hasVictini = chosen.some((p) => p.id === 494);
+        const victiniLine = hasVictini
+          ? ` Victini floated overhead scattering lucky golden Victory Stars over everyone, cheering "Victory Star!" so every friend felt extra special.`
+          : "";
+
+        chapters.push({
+          title: "Chapter 6: A Joyful Celebration",
+          cast: chapterCasts[5],
+          paragraphs: [
+            `To celebrate their wonderful success, everyone gathered for ${world.celebration}. Lanterns twinkled softly, music floated through the air, and there were plenty of sweet treats for every single Pokémon.${victiniLine}`,
+            count === 1
+              ? `${leader.name} smiled warmly, feeling proud of every brave step it had taken. Even on a solo adventure, kindness and courage had turned every moment into pure magic.`
+              : `Around the celebration, ${leader.name}, ${second.name}, and all their friends laughed about their favorite parts of the journey—from the first clue to the dazzling finale at ${world.landmark}.`,
+            `As the stars began to twinkle gently overhead, ${leader.name} looked up at the peaceful sky and whispered, "${leader.cry} What a wonderful adventure. I can't wait to see where our imagination takes us next!" And with happy hearts and warm smiles, everyone drifted into a cozy, peaceful rest. The End!`
+          ]
+        });
+
+        return { title, chapters, world };
+      }
+
+      /***********************************************************************
+       * 7. STORYBOOK READER UI & NAVIGATION
+       ***********************************************************************/
+      window.openStory = function () {
+        const chosen = getSelectedPokemon();
+        if (chosen.length === 0) {
+          showToast("Please pick at least 1 Pokémon first!");
+          return;
+        }
+        stopReading();
+        const world = STORY_WORLDS.find((w) => w.key === activeWorldKey) || STORY_WORLDS[0];
+        currentStory = generateLongStory(chosen, world, storyVariation);
+        currentChapterIdx = 0;
+        currentParaIdx = 0;
+
+        document.body.classList.add("reading-view");
+        document.getElementById("selectionScreen").classList.add("hidden");
+        document.getElementById("bottomTray").classList.add("hidden");
+        document.getElementById("storyScreen").classList.remove("hidden");
+        document.getElementById("btnBackSelect").classList.remove("hidden");
+
+        renderChapter();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      window.makeNewStory = function () {
+        storyVariation++;
+        openStory();
+        showToast("✨ Created a fresh new story!");
+      };
+
+      window.backToSelection = function () {
+        stopReading();
+        document.body.classList.remove("reading-view");
+        document.getElementById("storyScreen").classList.add("hidden");
+        document.getElementById("btnBackSelect").classList.add("hidden");
+        document.getElementById("selectionScreen").classList.remove("hidden");
+        document.getElementById("bottomTray").classList.remove("hidden");
+      };
+
+      function renderChapter() {
+        if (!currentStory) return;
+        const chap = currentStory.chapters[currentChapterIdx];
+        const total = currentStory.chapters.length;
+
+        const banner = document.getElementById("chapterBanner");
+        banner.className = "chapter-banner " + currentStory.world.bannerClass;
+        document.getElementById("chapterPill").textContent = `Chapter ${currentChapterIdx + 1} of ${total}`;
+        document.getElementById("storyTitle").textContent = currentStory.title;
+        document.getElementById("chapterHeading").textContent = chap.title;
+
+        // Render starring cast artwork
+        const stage = document.getElementById("stageCast");
+        stage.innerHTML = "";
+        chap.cast.forEach((p) => {
+          const wrap = document.createElement("div");
+          wrap.className = "stage-mon";
+          wrap.innerHTML = `
+            <img src="${ART_URL(p.id)}" alt="${p.name}" onerror="imgFallback(this)" />
+            <span>${p.mythical ? "✨ " : ""}${p.name}</span>
+          `;
+          stage.appendChild(wrap);
+        });
+
+        // Render paragraphs
+        const container = document.getElementById("paragraphsContainer");
+        container.innerHTML = "";
+        chap.paragraphs.forEach((text, idx) => {
+          const pEl = document.createElement("p");
+          pEl.className = "story-para";
+          pEl.id = `para-${idx}`;
+          pEl.textContent = text;
+          pEl.onclick = () => jumpToParagraph(idx);
+          container.appendChild(pEl);
+        });
+
+        // The End banner
+        document.getElementById("theEndBanner").classList.toggle("hidden", currentChapterIdx !== total - 1);
+
+        // Chapter dots
+        const dots = document.getElementById("chapterDots");
+        dots.innerHTML = "";
+        for (let i = 0; i < total; i++) {
+          const d = document.createElement("button");
+          d.type = "button";
+          d.className = "chap-dot" + (i === currentChapterIdx ? " active" : "");
+          d.textContent = i + 1;
+          d.onclick = () => {
+            const wasReading = isReading;
+            stopReading();
+            currentChapterIdx = i;
+            currentParaIdx = 0;
+            renderChapter();
+            if (wasReading) startReadingFromCurrent();
+          };
+          dots.appendChild(d);
+        }
+
+        document.getElementById("btnPrevChap").disabled = currentChapterIdx === 0;
+        document.getElementById("btnNextChap").disabled = currentChapterIdx === total - 1;
+      }
+
+      window.changeChapter = function (delta) {
+        if (!currentStory) return;
+        const next = currentChapterIdx + delta;
+        if (next < 0 || next >= currentStory.chapters.length) return;
+        const wasReading = isReading;
+        stopReading();
+        currentChapterIdx = next;
+        currentParaIdx = 0;
+        playPageChime();
+        renderChapter();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (wasReading) startReadingFromCurrent();
+      };
+
+      /***********************************************************************
+       * 8. WEB SPEECH API AUDIOBOOK ENGINE
+       ***********************************************************************/
+      function populateVoices() {
+        const select = document.getElementById("voiceSelect");
+        if (!("speechSynthesis" in window)) {
+          select.innerHTML = '<option value="">Voice unavailable</option>';
+          return;
+        }
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices || voices.length === 0) return;
+        const prev = select.value || selectedVoiceName;
+        select.innerHTML = "";
+        const enVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
+        const list = enVoices.length > 0 ? enVoices : voices;
+        list.forEach((v) => {
+          const opt = document.createElement("option");
+          opt.value = v.name;
+          opt.textContent = `${v.name} (${v.lang})`;
+          select.appendChild(opt);
+        });
+        if (prev && list.some((v) => v.name === prev)) {
+          select.value = prev;
+        } else if (list.length > 0) {
+          select.value = list[0].name;
+          selectedVoiceName = list[0].name;
+        }
+      }
+
+      if ("speechSynthesis" in window) {
+        populateVoices();
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+
+      window.onVoiceChange = function () {
+        selectedVoiceName = document.getElementById("voiceSelect").value;
+        if (isReading && !isPaused) {
+          speakParagraph(currentParaIdx);
+        }
+      };
+
+      window.setSpeed = function (spd) {
+        readSpeed = spd;
+        document.querySelectorAll(".speed-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.speed === spd);
+        });
+        if (isReading && !isPaused) {
+          speakParagraph(currentParaIdx);
+        }
+      };
+
+      function getRate() {
+        let base = readSpeed === "slow" ? 0.8 : readSpeed === "fast" ? 1.18 : 0.96;
+        if (bedtimeMode) base = Math.max(0.72, base - 0.12);
+        return base;
+      }
+
+      function highlightParagraph(idx) {
+        document.querySelectorAll(".story-para").forEach((el) => el.classList.remove("speaking"));
+        const target = document.getElementById(`para-${idx}`);
+        if (target) {
+          target.classList.add("speaking");
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+
+      function updateAudioButtons() {
+        document.getElementById("btnRead").disabled = isReading && !isPaused;
+        const pauseBtn = document.getElementById("btnPause");
+        pauseBtn.disabled = !isReading;
+        pauseBtn.textContent = isPaused ? "▶️ Resume" : "⏸️ Pause";
+        document.getElementById("btnStop").disabled = !isReading;
+      }
+
+      window.startReadingFromCurrent = function () {
+        if (!currentStory) return;
+        if (!("speechSynthesis" in window)) {
+          showToast("Sorry, read-aloud is not supported in this browser.");
+          return;
+        }
+        isReading = true;
+        isPaused = false;
+        updateAudioButtons();
+        speakParagraph(currentParaIdx);
+      };
+
+      function jumpToParagraph(idx) {
+        currentParaIdx = idx;
+        startReadingFromCurrent();
+      }
+
+      function speakParagraph(idx) {
+        if (!currentStory) return;
+        const chap = currentStory.chapters[currentChapterIdx];
+        if (idx >= chap.paragraphs.length) {
+          // Auto-advance to next chapter!
+          if (currentChapterIdx < currentStory.chapters.length - 1) {
+            currentChapterIdx++;
+            currentParaIdx = 0;
+            playPageChime();
+            renderChapter();
+            setTimeout(() => {
+              if (isReading && !isPaused) speakParagraph(0);
+            }, 600);
+          } else {
+            // Finished entire book
+            playPageChime();
+            stopReading();
+            showToast("🌟 Story finished! Great listening!");
+          }
+          return;
+        }
+
+        currentParaIdx = idx;
+        highlightParagraph(idx);
+
+        const myToken = ++speechToken;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(chap.paragraphs[idx]);
+          utter.rate = getRate();
+          utter.pitch = bedtimeMode ? 0.94 : 1.06;
+          const voices = window.speechSynthesis.getVoices();
+          const chosenVoice = voices.find((v) => v.name === selectedVoiceName);
+          if (chosenVoice) utter.voice = chosenVoice;
+
+          utter.onend = function () {
+            if (myToken !== speechToken || !isReading || isPaused) return;
+            speakParagraph(idx + 1);
+          };
+          utter.onerror = function () {
+            if (myToken !== speechToken) return;
+          };
+
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          stopReading();
+        }
+      }
+
+      window.togglePauseResume = function () {
+        if (!isReading || !("speechSynthesis" in window)) return;
+        if (isPaused) {
+          isPaused = false;
+          window.speechSynthesis.resume();
+          updateAudioButtons();
+        } else {
+          isPaused = true;
+          window.speechSynthesis.pause();
+          updateAudioButtons();
+        }
+      };
+
+      window.stopReading = function () {
+        speechToken++;
+        isReading = false;
+        isPaused = false;
+        if ("speechSynthesis" in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        document.querySelectorAll(".story-para").forEach((el) => el.classList.remove("speaking"));
+        updateAudioButtons();
+      };
+
+      /***********************************************************************
+       * 9. BEDTIME MODE & TOAST
+       ***********************************************************************/
+      window.toggleBedtimeMode = function () {
+        bedtimeMode = !bedtimeMode;
+        document.body.classList.toggle("bedtime", bedtimeMode);
+        const btn = document.getElementById("btnBedtime");
+        btn.classList.toggle("bedtime-active", bedtimeMode);
+        btn.textContent = bedtimeMode ? "☀️ Daytime Mode" : "🌙 Bedtime Mode";
+        showToast(bedtimeMode ? "🌙 Bedtime Mode: starry sky & gentler voice" : "☀️ Daytime Mode enabled");
+        if (isReading && !isPaused) {
+          speakParagraph(currentParaIdx);
+        }
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.add("hidden"), 2500);
+      }
+
+      /***********************************************************************
+       * 10. INIT
+       ***********************************************************************/
+      window.addEventListener("load", function () {
+        renderFilters();
+        renderWorldPicker();
+        renderGrid();
+        renderTray();
+      });
+    })();
+  </script>
+</body>
+</html>
